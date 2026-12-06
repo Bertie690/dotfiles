@@ -6,22 +6,6 @@ else
     config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
 fi
 
-# Initialize prompts/aliases file if exist
-for file in "$config_dir"/env/{.prompt,.aliases}; do
-   if [[ -r "$file" && -f "$file" ]]; then
-       source "$file"
-   else
-       echo "$file not found!"
-   fi
-done
-
-# Load local (untracked) customizations if present
-# We load it here to allow setting custom aliases (which doesn't play nice in vscode)
-if [[ -r "$config_dir"/env/.local && -f "$config_dir"/env/.local ]]; then
-    source "$config_dir"/env/.local || echo "Error launching local configs!" >&2
-fi
-
-
 # don't put duplicate lines or lines starting with space in the history.
 # See bash(1) for more options
 HISTCONTROL=ignoreboth
@@ -83,4 +67,19 @@ if ! shopt -oq posix; then
     elif [ -f /etc/bash_completion ]; then
         . /etc/bash_completion
     fi
+fi
+
+# Initialize prompts/aliases file if exist
+for file in "$config_dir"/env/{.prompt,.aliases}; do
+   if [[ -r "$file" && -f "$file" ]]; then
+       source "$file"
+   else
+       echo "$file not found!"
+   fi
+done
+
+# Load local (untracked) customizations if present
+# We load it here to allow setting custom aliases (which doesn't play nice in vscode)
+if [[ -r "$config_dir"/env/.local && -f "$config_dir"/env/.local ]]; then
+    source "$config_dir"/env/.local || echo "Error launching local configs!" >&2
 fi

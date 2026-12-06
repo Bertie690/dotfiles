@@ -54,7 +54,6 @@
     autoCorrect = prompt
 [browser "gitscm"]
     cmd = "$BROWSER \"https://git-scm.com/docs/\"$(basename \"$1\")\"\"; #"
-
 [alias]
     # Shorthand aliases
     fp = push --force
