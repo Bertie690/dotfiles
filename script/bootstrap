@@ -13,6 +13,13 @@ shopt -s globstar
 # A globally selected option applying to the rest of the current links ("skip all", etc).
 globalAction=''
 
+# skip prompt for non-interactive terminals or Codespace environments
+if [[ "${CODESPACES:-}" == "true" ]]; then
+  globalAction='overwrite'
+elif [[ ! -t 0 ]]; then
+  globalAction='backup'
+fi
+
 # An associative array holding all files we've already seen, used to prevent duplicate symlinks.
 declare -A seen_files
 
@@ -50,14 +57,14 @@ run () {
 recurse_links () {
     info "Symlinking all files from $(orange "$src_path") into $(blue "$dst_path")..."
 
-    # If src_path is not a glob, link it directly to dst_path and call it a day.
     if [[ ! "$src_path" =~ .*/\*\*? ]]; then
+        # not a glob
         link_files "$src_path" "$dst_path"
         return
     fi
 
+    # recurse through all files matching the glob
     for source in $src_path; do
-        # src_path is a glob, so only match files.
         if [[ -f "$source" ]]; then
             dest="$dst_path"/"$(basename "$source")"
             link_files "$source" "$dest"
@@ -72,11 +79,9 @@ link_files () {
     # The target location for the link.
     local dst=$2
 
-    # Skip previously seen files
     if [[ -v seen_files[$src] ]]; then
         return;
     fi
-
     seen_files[$src]="1"
 
     # The selected action to take when linking over an existing file.
@@ -92,7 +97,7 @@ link_files () {
         return;
     fi
 
-    # Check if the destination already exists, linking the file immediately if not found.
+    # Check if the destination already exists, linking the file immediately if not found
     if [[ ! -f "$dst" && ! -d "$dst" && ! -L "$dst" ]]; then
         mkdir -p "$(dirname "$dst")"
         ln -s "$src" "$dst"
@@ -100,12 +105,10 @@ link_files () {
         return;
     fi
 
-    # If no prior global action has been specified, prompt the user for what to do.
     if [ -z "$globalAction" ]; then
         prompt_user
     fi
 
-    # Finally, make the link as applicable.
     action=${action:-$globalAction}
     do_action
 }
@@ -165,4 +168,3 @@ do_action () {
 
 run
 success "DONE!"
-
