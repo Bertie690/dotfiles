@@ -2,7 +2,7 @@
 
 A repository containing various dotfiles and config files.
 
-Partially inspired by https://github.com/holman/dotfiles/'s extension-based approach mixed with my own insane lust for organization, this dotfile repo is designed to be fully configurable out of the gate - nearly everything can be customized to suit one's demands.
+Partially inspired by https://github.com/holman/dotfiles extension-based approach mixed with my own insane lust for organization, this dotfile repo is designed to be fully configurable out of the gate - nearly everything can be customized to suit one's demands.
 
 # Installation/Usage
 
